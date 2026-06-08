@@ -86,6 +86,20 @@ cmd_ren_boot_img +=      1>&2;
 cmd_ren_boot_img += fi;
 
 
+#rename vendorbootimage command
+cmd_ren_vendor_boot_img := echo -ne "\n\nCUSTOM_TWRP_VERSION.mk: Renaming output file(s)...\n" 1>&2;
+cmd_ren_vendor_boot_img += mv -v
+cmd_ren_vendor_boot_img +=  "$(OUT_DIR)/target/product/$(TARGET_DEVICE)/vendor_boot.img"
+cmd_ren_vendor_boot_img +=  "$(OUT_DIR)/target/product/$(TARGET_DEVICE)/twrp-$(cmd_main_ver)-$(cmd_device_ver)-$(TARGET_DEVICE).img"
+cmd_ren_vendor_boot_img +=  1>&2;
+cmd_ren_vendor_boot_img += if [ -f $(OUT_DIR)/target/product/$(TARGET_DEVICE)/recovery-installer.zip ]; then
+cmd_ren_vendor_boot_img +=     mv -v
+cmd_ren_vendor_boot_img +=      "$(OUT_DIR)/target/product/$(TARGET_DEVICE)/recovery-installer.zip"
+cmd_ren_vendor_boot_img +=      "$(OUT_DIR)/target/product/$(TARGET_DEVICE)/twrp-installer-$(cmd_main_ver)-$(cmd_device_ver)-$(TARGET_DEVICE).zip"
+cmd_ren_vendor_boot_img +=      1>&2;
+cmd_ren_vendor_boot_img += fi;
+
+
 #if the build number file doesnt exist create it as 01, if it does then check date
 $(shell $(cmd_pre_run))
 
@@ -110,3 +124,7 @@ recoveryimage: $(version_info_file)
 	$(shell $(cmd_post_run))
 	$(shell echo "CUSTOM_TWRP_VERSION.mk: Increase TWRP Recovery build number to `cat $(CUSTOM_TWRP_BUILD_NUMBER_FILE)` for next build" 1>&2)
 
+vendorbootimage: $(version_info_file)
+	$(shell $(cmd_ren_vendor_boot_img))
+	$(shell $(cmd_post_run))
+	$(shell echo "CUSTOM_TWRP_VERSION.mk: Increase TWRP Recovery build number to `cat $(CUSTOM_TWRP_BUILD_NUMBER_FILE)` for next build" 1>&2)
